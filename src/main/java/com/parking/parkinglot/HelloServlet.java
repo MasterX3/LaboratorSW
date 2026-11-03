@@ -14,7 +14,9 @@ public class HelloServlet extends HttpServlet {
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        request.setAttribute("activePage", "About");
         response.setContentType("text/html");
+
 
         // Hello
         PrintWriter out = response.getWriter();
