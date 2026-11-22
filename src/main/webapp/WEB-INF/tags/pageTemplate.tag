@@ -13,6 +13,8 @@
         <jsp:doBody/>
     </main>
 
+
+
     <footer class="container mt-auto py-3">
         <p class="float-end">
             <a href="#">Back to top</a>
@@ -22,6 +24,8 @@
             <a href="#">Terms</a>
         </p>
     </footer>
+
+    <script src="${pageContext.request.contextPath}/scripts/form-validation.js"></script>
 
 </body>
 </html>
