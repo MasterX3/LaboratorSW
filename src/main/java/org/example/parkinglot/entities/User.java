@@ -1,6 +1,8 @@
 package org.example.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +15,16 @@ public class User {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "username")
+    @NotBlank
+    @Basic
+    @Column(name = "username", unique = true, nullable = false, length = 100)
     private String username;
+
     private String password;
+
+    @NotBlank
+    @Email
+    @Column(unique = true, nullable = false, length = 100)
     private String email;
 
     @OneToMany(mappedBy = "owner", orphanRemoval = true)

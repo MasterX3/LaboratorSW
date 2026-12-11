@@ -19,6 +19,9 @@ import java.util.logging.Logger;
 public class UserBean {
     private static final Logger LOG = Logger.getLogger(UserBean.class.getName());
 
+    public static final String[] ALL_USER_GROUPS =
+            {"READ_CARS", "WRITE_CARS", "READ_USERS", "WRITE_USERS", "INVOICING"};
+
     @PersistenceContext
     EntityManager entityManager;
 
@@ -62,6 +65,45 @@ public class UserBean {
             userGroup.setUserGroup(group);
             entityManager.persist(userGroup);
         }
+    }
+
+    public UserDto findUserById(Long userId) {
+        LOG.info("findUserById");
+
+        User user = entityManager.find(User.class, userId);
+        if (user == null) {
+            return null;
+        }
+        return new UserDto(user.getId(), user.getUsername(), user.getEmail());
+    }
+
+    public List<String> findUserGroupsByUsername(String username) {
+        LOG.info("findUserGroupsByUsername");
+
+        return entityManager
+                .createQuery("SELECT ug.userGroup FROM UserGroup ug WHERE ug.username = :username", String.class)
+                .setParameter("username", username)
+                .getResultList();
+    }
+
+    public void updateUser(Long userId, String username, String email, String password, Collection<String> groups) {
+        LOG.info("updateUser");
+
+        User user = entityManager.find(User.class, userId);
+        String oldUsername = user.getUsername();
+
+        user.setUsername(username);
+        user.setEmail(email);
+        // parola se schimba doar daca a fost completata
+        if (password != null && !password.isEmpty()) {
+            user.setPassword(passwordBean.convertToSha256(password));
+        }
+
+        // grupurile sunt legate prin username, asa ca le stergem pe cele vechi si le adaugam pe cele noi
+        entityManager.createQuery("DELETE FROM UserGroup ug WHERE ug.username = :username")
+                .setParameter("username", oldUsername)
+                .executeUpdate();
+        assignGroupsToUser(username, groups);
     }
 
     public Collection<String> findUsernamesByUserIds(Collection<Long> userIds) {

@@ -118,7 +118,7 @@ public class CarsBean {
         photo.setCar(car);
         entityManager.persist(photo);
     }
-    public CarPhotoDto findPhotoByCarId(Integer carId) {
+    public CarPhotoDto findPhotoByCarId(Long carId) {
         List<CarPhoto> photos = entityManager
                 .createQuery("SELECT p FROM CarPhoto p where p.car.id = :id", CarPhoto.class)
                 .setParameter("id", carId)
